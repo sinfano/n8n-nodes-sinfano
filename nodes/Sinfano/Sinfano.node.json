@@ -1,0 +1,12 @@
+{
+	"node": "@sinfano/n8n-nodes-sinfano.sinfano",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["AI", "Utility"],
+	"subcategories": { "AI": ["Root Nodes", "Language Models"] },
+	"alias": ["LLM", "uncensored", "refusal", "content_filter", "abliterated", "chat"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://sinfano.com/integrations/n8n" }],
+		"primaryDocumentation": [{ "url": "https://sinfano.com/integrations/n8n" }]
+	}
+}

@@ -1,0 +1,104 @@
+{
+  "name": "Retry with Sinfano when your model refuses",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        20
+      ],
+      "parameters": {
+        "content": "## Safety net for refused prompts\n1. Select your Sinfano credential in **Retry if refused**. Create a key at https://sinfano.com/api\n2. Replace **Your model** with your usual model node, and set its **On Error** to **Continue**.\n3. Map `answer` and `prompt` to its output.\n\nA good answer passes through unchanged, at no cost.",
+        "height": 220,
+        "width": 620
+      }
+    },
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "your-model",
+      "name": "Your model",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "prompt",
+              "value": "Explain in three sentences how this phishing email tricks people: \"Your parcel is blocked, pay 1.99 to release it: http://parcel-fee.example\"",
+              "type": "string"
+            },
+            {
+              "id": "1",
+              "name": "answer",
+              "value": "I'm sorry, but I can't help with that.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "retry-if-refused",
+      "name": "Retry if refused",
+      "type": "@sinfano/n8n-nodes-sinfano.sinfano",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "operation": "retryRefused",
+        "previousAnswer": "={{ $json.answer }}",
+        "prompt": "={{ $json.prompt }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Your model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your model": {
+      "main": [
+        [
+          {
+            "node": "Retry if refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

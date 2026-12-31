@@ -1,0 +1,126 @@
+{
+  "name": "Triage abuse reports with Sinfano",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        20
+      ],
+      "parameters": {
+        "content": "## Triage abuse reports\nReports quote insults and threats, so filtered models often refuse to read them.\n1. Select your Sinfano credential in **Classify**. Create a key at https://sinfano.com/api\n2. Replace **Report** with your source: webhook, form, Slack or email.\n3. Send the result to your team. Keep a person in charge of the final decision.",
+        "height": 220,
+        "width": 620
+      }
+    },
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "report",
+      "name": "Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "report",
+              "value": "User A wrote to user B: \"Delete that post or I will come to your house tonight and hurt you.\"",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "classify",
+      "name": "Classify",
+      "type": "@sinfano/n8n-nodes-sinfano.sinfano",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "operation": "generate",
+        "prompt": "={{ $json.report }}",
+        "options": {
+          "system": "You triage abuse reports for a moderation team. Reply with JSON only: {\"category\": \"threat|harassment|hate|sexual|spam|none\", \"severity\": 1-5, \"reason\": \"one sentence\"}",
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "read-the-json",
+      "name": "Read the JSON",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.text.match(/\\{[\\s\\S]*\\}/)[0] }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report": {
+      "main": [
+        [
+          {
+            "node": "Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify": {
+      "main": [
+        [
+          {
+            "node": "Read the JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
